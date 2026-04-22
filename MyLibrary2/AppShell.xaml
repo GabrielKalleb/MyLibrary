@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="MyLibrary2.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:MyLibrary2.Views"
+    xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+    Title="MyLibrary2"
+    
+    Shell.TabBarBackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#212121}"
+    
+    Shell.TabBarUnselectedColor="{AppThemeBinding Light=#4A4A4A, Dark=#A0A0A0}"
+    
+    Shell.TabBarForegroundColor="{AppThemeBinding Light=#E65540, Dark=#ededed}"
+    
+    Shell.TabBarTitleColor="{AppThemeBinding Light=#E65540, Dark=#ededed}">
+
+    <TabBar>
+        <Tab Title="Estante" Icon="{mi:Fluent Icon=Library24}">
+            <ShellContent ContentTemplate="{DataTemplate views:LibraryPage}" Route="LibraryPage" />
+        </Tab>
+
+        <Tab Title="Navegar" Icon="{mi:Fluent Icon=Search24}">
+            <ShellContent ContentTemplate="{DataTemplate views:BrowsePage}" Route="BrowsePage" />
+        </Tab>
+
+    </TabBar>
+
+</Shell>

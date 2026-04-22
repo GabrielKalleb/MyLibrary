@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MyLibrary2.ViewModels"
+             xmlns:mi="http://www.aathifmahir.com/dotnet/2022/maui/icons"
+             xmlns:models="clr-namespace:MyLibrary2.Models"
+             xmlns:services="clr-namespace:MyLibrary2.Services"
+             x:Class="MyLibrary2.Views.BrowsePage"
+             x:DataType="vm:BrowseViewModel"
+             Title="Navegar"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#212121}">
+
+    <Grid RowDefinitions="Auto, Auto, *">
+
+        <!-- CABEÇALHO -->
+        <VerticalStackLayout Grid.Row="0">
+            <Label Text="Explorar" 
+                   FontSize="22" 
+                   FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light=#3E4378, Dark=#E0E0E0}" 
+                   Margin="20,15,20,15" />
+
+            <BoxView HeightRequest="1" 
+                     Color="{AppThemeBinding Light=#E5E5E5, Dark=#333333}" />
+        </VerticalStackLayout>
+
+        <!-- BARRA DE PESQUISA -->
+        <ContentView Grid.Row="1" Padding="20,15">
+            <Border StrokeShape="RoundRectangle 8" 
+                    Stroke="Transparent" 
+                    BackgroundColor="{AppThemeBinding Light=#F4F4FA, Dark=#2C2C2E}" 
+                    HeightRequest="48" 
+                    Padding="5,0,15,0">
+
+                <Grid ColumnDefinitions="Auto, Auto, *, Auto" ColumnSpacing="0" VerticalOptions="Center">
+
+                    <!-- DROPDOWN FILTRO (botão estilizado) -->
+                    <Border Grid.Column="0"
+                            StrokeShape="RoundRectangle 6"
+                            Stroke="{AppThemeBinding Light=#E0E0EE, Dark=#444444}"
+                            StrokeThickness="1"
+                            BackgroundColor="{AppThemeBinding Light=#EAEAF4, Dark=#383840}"
+                            Padding="10,0,8,0"
+                            HeightRequest="34"
+                            Margin="5,0,8,0">
+                        <Grid ColumnDefinitions="Auto, Auto" ColumnSpacing="5" VerticalOptions="Center">
+                            <Label Grid.Column="0"
+                                   Text="{Binding SelectedFilterLabel}"
+                                   FontSize="12"
+                                   TextColor="{AppThemeBinding Light=#3E4378, Dark=#CCCCCC}"
+                                   VerticalOptions="Center" />
+                            <mi:MauiIcon Grid.Column="1"
+                                         Icon="{mi:Fluent Icon=ChevronDown20}"
+                                         IconSize="14"
+                                         IconColor="{AppThemeBinding Light=#3E4378, Dark=#CCCCCC}"
+                                         VerticalOptions="Center" />
+                        </Grid>
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenFilterMenuCommand}" />
+                        </Border.GestureRecognizers>
+                    </Border>
+
+                    <!-- SEPARADOR VERTICAL -->
+                    <BoxView Grid.Column="1" 
+                             WidthRequest="1" 
+                             HeightRequest="24"
+                             Color="{AppThemeBinding Light=#DDDDE8, Dark=#444444}"
+                             VerticalOptions="Center"
+                             Margin="0,0,10,0" />
+
+                    <!-- ENTRY -->
+                    <Entry Grid.Column="2" 
+                           Placeholder="Buscar..." 
+                           Text="{Binding SearchQuery}" 
+                           ReturnCommand="{Binding SearchCommand}"
+                           PlaceholderColor="{AppThemeBinding Light=#8E8EAA, Dark=#808080}" 
+                           TextColor="{AppThemeBinding Light=Black, Dark=White}" 
+                           BackgroundColor="Transparent" 
+                           VerticalOptions="Center" />
+
+                    <!-- ÍCONE SCANNER -->
+                    <mi:MauiIcon Grid.Column="3" 
+                                 Icon="{mi:Fluent Icon=BarcodeScanner24}" 
+                                 IconColor="{AppThemeBinding Light=#3E4378, Dark=#E0E0E0}"
+                                 VerticalOptions="Center">      
+                        <mi:MauiIcon.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ScanBarcodeCommand}" />
+                        </mi:MauiIcon.GestureRecognizers>
+                    </mi:MauiIcon>
+                </Grid>
+            </Border>
+        </ContentView>
+
+        <!-- ÁREA DE RESULTADOS -->
+        <Grid Grid.Row="2">
+
+            <!-- INDICADOR DE CARREGAMENTO -->
+            <VerticalStackLayout IsVisible="{Binding IsBusy}"
+                                 VerticalOptions="Center"
+                                 HorizontalOptions="Center"
+                                 Spacing="12">
+                <ActivityIndicator IsRunning="{Binding IsBusy}" 
+                                   Color="{AppThemeBinding Light=#3E4378, Dark=#7B83C1}"
+                                   HeightRequest="40"
+                                   WidthRequest="40" />
+                <Label Text="Buscando livros..."
+                       FontSize="14"
+                       TextColor="{AppThemeBinding Light=#8E8EAA, Dark=#808080}"
+                       HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <!-- MENSAGEM SEM RESULTADOS -->
+            <VerticalStackLayout IsVisible="{Binding ShowEmptyMessage}"
+                                 VerticalOptions="Center"
+                                 HorizontalOptions="Center"
+                                 Spacing="8">
+                <mi:MauiIcon Icon="{mi:Fluent Icon=BookSearch20}"
+                             IconColor="{AppThemeBinding Light=#CCCCCC, Dark=#555555}"
+                             IconSize="64"
+                             HorizontalOptions="Center" />
+                <Label Text="Nenhum livro encontrado"
+                       FontSize="16"
+                       FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light=#AAAAAA, Dark=#666666}"
+                       HorizontalOptions="Center" />
+                <Label Text="Tente buscar por outro título, autor ou ISBN"
+                       FontSize="13"
+                       TextColor="{AppThemeBinding Light=#CCCCCC, Dark=#555555}"
+                       HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <!-- GRID DE LIVROS (RESULTADOS) -->
+            <CollectionView ItemsSource="{Binding SearchResults}"
+                            IsVisible="{Binding HasResults}"
+                            x:Name="ResultsCollectionView"
+                            Margin="10,0">
+                <CollectionView.ItemsLayout>
+                    <GridItemsLayout Orientation="Vertical"
+                                     Span="3"
+                                     HorizontalItemSpacing="10"
+                                     VerticalItemSpacing="15" />
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:OpenLibraryBookDto">
+                        <VerticalStackLayout Spacing="6" Padding="5">
+
+                            <!-- CAPA DO LIVRO -->
+                            <Border StrokeShape="RoundRectangle 6"
+                                    Stroke="Transparent"
+                                    HeightRequest="170"
+                                    BackgroundColor="{AppThemeBinding Light=#F0F0F5, Dark=#2A2A2E}">
+                                <Image Source="{Binding DisplayCoverId, Converter={StaticResource CoverIdToUrlConverter}}"
+                                       Aspect="AspectFill"
+                                       HeightRequest="170" />
+                            </Border>
+
+                            <!-- TÍTULO -->
+                            <Label Text="{Binding DisplayTitle}"
+                                   FontSize="12"
+                                   FontAttributes="Bold"
+                                   LineBreakMode="TailTruncation"
+                                   MaxLines="2"
+                                   TextColor="{AppThemeBinding Light=#2D2D3A, Dark=#E8E8E8}" />
+
+                            <!-- AUTOR -->
+                            <Label Text="{Binding AuthorNames, Converter={StaticResource AuthorListConverter}}"
+                                   FontSize="11"
+                                   LineBreakMode="TailTruncation"
+                                   MaxLines="1"
+                                   TextColor="{AppThemeBinding Light=#8E8EAA, Dark=#888888}" />
+
+                            <!-- GESTOS -->
+                            <VerticalStackLayout.GestureRecognizers>
+                                <!-- Clique simples → abrir detalhes -->
+                                <TapGestureRecognizer 
+                                    Command="{Binding Source={x:Reference ResultsCollectionView}, Path=BindingContext.OpenBookDetailsCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </VerticalStackLayout.GestureRecognizers>
+
+                        </VerticalStackLayout>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

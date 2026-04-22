@@ -1,0 +1,21 @@
+<?xml version = "1.0" encoding = "UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:MyLibrary2"
+             xmlns:helpers="clr-namespace:MyLibrary2.Helpers"
+             x:Class="MyLibrary2.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Converters globais -->
+            <helpers:CoverIdToUrlConverter x:Key="CoverIdToUrlConverter" />
+            <helpers:AuthorListConverter x:Key="AuthorListConverter" />
+            <helpers:InvertBoolConverter x:Key="InvertBoolConverter" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
+
